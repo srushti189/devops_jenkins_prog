@@ -1,8 +1,8 @@
 pipeline{
     agent any
     environment{
-        registery:"localhost:5000"
-        image_name:"abh-app"
+        registry="localhost:5000"
+        image_name="abh-app"
     }
     stages{
         stage('1. checkout code'){
@@ -12,23 +12,23 @@ pipeline{
         }
         stage('2. application build and test'){
             steps{
-                bat 'C:\Users\shash\AppData\Local\Programs\Python\Python313\python.exe'
+                bat '"C:\\Users\\shash\\AppData\\Local\\Programs\\Python\\Python313\\python.exe" app.py'
             }
         }
         stage('3. build and tag image'){
             steps{
-                bat 'docker build -t localhost:5000/abh-app:1 .'
+                bat "docker build -t ${registry}/${image_name}:${BUILD_NUMBER} ."
             }
         }
         stage('4. push image to registery'){
             steps{
-                bat 'docker push localhost:5000/abh-app:1'
+                bat "docker push ${registry}/${image_name}:${BUILD_NUMBER}"
             }
         }
     }
     post{
         success{
-            echo "pipeline succeeded! image localhost:5000/abh-app:1 pushed"
+            echo "pipeline succeeded! image ${registry}/${image_name}:${BUILD_NUMBER} pushed"
         }
     }
 }
